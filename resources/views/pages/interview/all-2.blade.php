@@ -74,6 +74,7 @@
                                     <option value="0">Tidak diterima</option>
                                     <option value="1">Diterima</option>
                                     <option value="2">Hold</option>
+                                    <option value="3">Dipertimbangkan</option>
                                 </select>
                             </div>
                             <div class="input-group mb-3 col-md-6">

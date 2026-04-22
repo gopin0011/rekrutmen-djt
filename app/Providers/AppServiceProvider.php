@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Overtime;
+use App\Observers\OvertimeTable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -38,5 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
             return preg_match($timeRegex, $value);
         });
+
+        Overtime::observe(OvertimeTable::class);
     }
 }

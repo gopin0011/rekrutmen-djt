@@ -9,6 +9,8 @@ use App\Models\Overtime;
 use App\Models\Corp;
 use App\Models\User;
 use App\Mail\AdminSPLNotification;
+use App\Models\AdminCorp;
+use App\Models\AdminDivision;
 use App\Models\PengajuanDana;
 use App\Models\PengajuanDanaDetail;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use App\Models\OvertimeWhatsapp;
 
 class OvertimeController extends Controller
 {
@@ -65,61 +68,107 @@ class OvertimeController extends Controller
         // }
     }
 
-    public function showData(Request $request, $data)
+    public function showDataOld(Request $request, $type)
     {
-        $type = $data;
-        if($data == 'all') {
-            $data = Overtime::with(['detail'])->where([['corp', Auth::user()->corp],['dept', Auth::user()->dept]])->get();
-            if(Auth::user()->email == "mail.dwidajayatama@gmail.com")
-            {
-                $data = Overtime::with(['detail'])->get(); //all();
-            }
-        }
-        else if($data == 'manajer') {
-            // dd('');
-            if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
-                $data = Overtime::with('detail')
-                    ->where('corp', Auth::user()->corp)
-                    ->where('dept', Auth::user()->dept)
-                    ->whereIn('hr', ['revisi'])
-                    ->orWhereNull('hr')
-                    ->where('manajer','diterima')
-                    ->get();
-            }else{
-                $data = Overtime::with('detail')
-                    ->where('manajer', 'diterima')
-                    ->whereIn('hr', ['revisi'])
-                    ->orWhereNull('hr')
-                    ->whereNull('status')
-                    ->get();
+        $limit = request('length');
+        $start = request('start');
+        $draw = request('draw');
+        $page = ($start / $limit) + 1;
+        $searchByFromdate = $request->searchByFromdate;
+        $searchByTodate = $request->searchByTodate;
 
-                    
+        if($type == 'all') {
+            $data = Overtime::with(['detail'])->where([['created_by', Auth::user()->id]]);
+            if(Auth::user()->div->id == 3 || Auth::user()->email == "mail.dwidajayatama@gmail.com")
+            {
+                $data = Overtime::with(['detail']);
             }
+            $data = $data->where('is_revisi_makan', 0);
         }
-        else if($data == 'today') {
+        else if($type == 'manajer') {
             if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
-                $data = Overtime::with(['detail'])->where([['hr',null],['manajer',null],['corp', Auth::user()->corp],['dept', Auth::user()->dept]])->where('tanggalspl', Carbon::today())->get();
+                $data = Overtime::with('detail')
+                    ->where(function ($query) {
+                        $query
+                        ->whereIn('hr', ['revisi'])
+                        ->orWhereNull('hr')
+                        ->where('manajer','diterima');
+                    })
+                    ->where('created_by', Auth::user()->id)
+                    ->whereNull('status');
             }else{
-                $data = Overtime::with(['detail'])->where([['hr',null],['manajer',null]])->where('tanggalspl', Carbon::today())->get();
+                $data = Overtime::with('detail')
+                ->where(function ($query) {
+                    $query
+                    ->whereIn('hr', ['revisi'])
+                    ->orWhereNull('hr')
+                    ->where('manajer','diterima');
+                })
+                ->whereNull('status');
             }
+            $data = $data->where('is_revisi_makan', 0);
         }
-        else if($data == 'hr') {
+        else if($type == 'today') {
             if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
-                $data = Overtime::with(['detail'])->where([['hr','diterima'],['manajer','diterima'],['corp', Auth::user()->corp],['dept', Auth::user()->dept]])->get();
+                $data = Overtime::with(['detail'])
+                ->where([['created_by', Auth::user()->id],['hr',null],['manajer',null],['tanggalspl', Carbon::today()]]);
             }else{
-                $data = Overtime::with(['detail'])->where([['hr','diterima'],['manajer','diterima']])->get();
+                $data = Overtime::with(['detail'])->where([['hr',null],['manajer',null]])->where('tanggalspl', Carbon::today());
+            }
+            $data = $data->where('is_revisi_makan', 0);
+        }
+        else if($type == 'hr') {
+            if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
+                $data = Overtime::with(['detail'])
+                ->where([['created_by', Auth::user()->id],['hr','diterima'],['manajer','diterima']]);
+            }else{
+                $data = Overtime::with(['detail'])->where([['hr','diterima'],['manajer','diterima']]);
+            }
+            $data = $data->where('is_revisi_makan', 0);
+        }
+        else if($type == 'revisi-makan') {
+            $data = Overtime::where('is_revisi_makan', 1);
+            if(Auth::user()->admin == self::adminDept) {
+                $data = $data->where('created_by', Auth::user()->id);
             }
         }
+
+        if($searchByFromdate) {
+            $data = $data->where('tanggalspl','>=', $searchByFromdate);
+        }
+        if($searchByTodate) {
+            $data = $data->where('tanggalspl','<=', $searchByTodate);
+        }
+
+        $totalData = count($data->get()->filter(function($item) {
+            if(!count($item->detail) < 1 ) {
+                return $item;
+            }
+        }));
+
+        $data->skip($start)->take($limit)->get()->filter(function($item) {
+            if(!count($item->detail) < 1 ) {
+                return $item;
+            }
+        });
+
         $statspl = 0;
 
-        if ($request->ajax()) {
-            $data = $data->filter(function($item) {
-                if(!count($item->detail) < 1 ) {
-                    // dd($item->detail);
-                    return $item;
-                }
-            });
+        // if($type == 'manajer') {
+        //     $data = $data->filter(function($item) {
+        //         $day = date('N', strtotime($item->tanggalspl));
+        //         if(($day == 6 || $day == 7) && ($item->corp == '3' || $item->corp == '2')) {
+        //             // if ($item->ppic == 'diterima') {
+        //                 return $item;
+        //             // }
+        //         }
+        //         else {
+        //             return $item;
+        //         }
+        //     });
+        // }
 
+        if ($request->ajax()) {
             $allData = DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('hari', function ($row) {
@@ -132,41 +181,57 @@ class OvertimeController extends Controller
                     if($row->hr == 'revisi') {
                         $nomor .= ' <font style="color:red;">[Revisi]</font>';
                     }
+                    if($row->is_revisi_makan == 1) {
+                        $nomor .= ' <font style="color:red;">[Revisi Makan]</font>';
+                    }
                     return $nomor;
                 })
                 ->addColumn('action', function ($row) use ($statspl, $type) {
                     $url = route('overtimes.print', ['id' => $row->nomor]);        
                     $btn = '<a target="_blank" href="'.$url.'" class="btn btn-success btn-sm" data-toggle="tooltip" title="Cetak"><i class="fa fa-print"></i></a>';
-                    if($type != 'all') {
-                        if(Auth::user()->admin == self::hrStaff || Auth::user()->admin == self::superAdmin || (Auth::user()->admin == self::headDep && !$row->hr)){
-                            $url = route('overtimes.detailcreate', ['id' => $row->nomor,'withAction' => 1]);
-                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Approve"><i class="fa fa-check"></i></a>';
-                        }
-                    }
-                    if($row->hr == 'revisi' && $row->manajer == null) {
-                        $url = route('overtimes.detailcreate', ['id' => $row->nomor, 'revisi' => 1]);
+                    if($type == 'revisi-makan') {
+                        $url = route('overtimes.revisi_makan', ['id' => $row->nomor]);
                         $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
                     }
-                    if(!$row->manajer && Auth::user()->admin == self::adminDept) {
-                        $url = route('overtimes.detailcreate', ['id' => $row->nomor]);
-                        $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-secondary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
-                    }
-                    if((!$row->manajer && !$row->hr && Auth::user()->admin == self::adminDept)||(!$row->manajer && !$row->hr && Auth::user()->admin == self::hrStaff)||(Auth::user()->admin == self::superAdmin)||(Auth::user()->admin == self::headDep && $statspl == 0)||(Auth::user()->admin == 10 && $statspl == 0)) {
-                        $url = route('overtimes.delete', ['id' => $row->id]);
-                        $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus"><i class="fa fa-trash"></i></a>';
-                    }
-                    else if($statspl == 0 && Auth::user()->admin != self::adminDept) {
-                        $url = route('overtimes.delete', ['id' => $row->id]);
-                        $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus"><i class="fa fa-trash"></i></a>';
-                    }
                     else {
-                        // $url = route('overtimes.print', ['id' => $row->nomor]);
-                        // $btn .= '&nbsp;&nbsp;<a target="_blank" href="'.$url.'" class="btn btn-success btn-sm" data-toggle="tooltip" title="Cetak"><i class="fa fa-print"></i></a>';
+                        if($type != 'all') {
+                            if(Auth::user()->admin == self::hrStaff || Auth::user()->admin == self::superAdmin || (Auth::user()->admin == self::headDep && !$row->hr)){
+                                $url = route('overtimes.detailcreate', ['id' => $row->nomor,'withAction' => 1]);
+                                $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Approve"><i class="fa fa-check"></i></a>';
+                            }
+                        }
+                        if($row->hr == 'revisi' && $row->manajer == null) {
+                            $url = route('overtimes.detailcreate', ['id' => $row->nomor, 'revisi' => 1]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
+                        }
+                        if(!$row->manajer && Auth::user()->admin == self::adminDept) {
+                            $url = route('overtimes.detailcreate', ['id' => $row->nomor]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-secondary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
+                        }
+                        if((!$row->manajer && !$row->hr && Auth::user()->admin == self::adminDept)||(!$row->manajer && !$row->hr && Auth::user()->admin == self::hrStaff)||(Auth::user()->admin == self::superAdmin)||(Auth::user()->admin == self::headDep && $statspl == 0)||(Auth::user()->admin == 10 && $statspl == 0)) {
+                            $url = route('overtimes.delete', ['id' => $row->id]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus"><i class="fa fa-trash"></i></a>';
+                        }
+                        else if($statspl == 0 && Auth::user()->admin != self::adminDept) {
+                            $url = route('overtimes.delete', ['id' => $row->id]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus"><i class="fa fa-trash"></i></a>';
+                        }
+                        else {
+                            // $url = route('overtimes.print', ['id' => $row->nomor]);
+                            // $btn .= '&nbsp;&nbsp;<a target="_blank" href="'.$url.'" class="btn btn-success btn-sm" data-toggle="tooltip" title="Cetak"><i class="fa fa-print"></i></a>';
+                        }
                     }
                                         
                     return $btn;
                 })
                 ->rawColumns(['action','hari','nomor'])
+                ->with([
+                    'page' => $page,
+                    'recordsTotal' => $totalData,
+                    'draw' => $draw,
+                    // 'data' => $data,
+                ])
+                ->setFilteredRecords($totalData)
                 ->make(true);
             return $allData;
         }
@@ -221,6 +286,13 @@ class OvertimeController extends Controller
             $withAction = 0;
             return view('overtime.index',compact('data','statspl','a','b'));
         }
+    }
+
+    public function revisiMakan()
+    {
+        $x = route('overtimes.data', ['data' => 'revisi-makan']);
+
+        return view('pages.overtime.index',compact('x'));
     }
 
     public function today()
@@ -316,8 +388,23 @@ class OvertimeController extends Controller
 
     public function create()
     {
-        $unit = Corp::all();
-        $divisi = Dept::all();
+        if(count(auth()->user()->adminCorp) > 0) {
+            $adminCorp = AdminCorp::with(['unit', 'adminDept'])->where('user_id', auth()->user()->id)->get();
+            $unit = [];
+            $divisi = [];
+
+            foreach($adminCorp as $key) {
+                array_push($unit, $key->unit);
+                foreach($key->adminDept as $row) {
+                    array_push($divisi, $row->divisi);
+                }
+            }
+        } 
+        else {
+            $unit = Corp::where('id', auth()->user()->corp)->get();
+            $divisi = Dept::where('id', auth()->user()->dept)->get();
+        }
+
         if(Auth::user()->admin == self::headDep){
             $datas = Overtime::where([['hr',null],['manajer',null],['bisnis', Auth::user()->bisnis],['divisi', Auth::user()->divisi]])->get();
             $a = $datas->count();
@@ -378,9 +465,24 @@ class OvertimeController extends Controller
     {
         $revisi = $request->revisi;
         $withAction = $request->withAction;
-        $overtime = Overtime::where('nomor', $id)->first();
+        $overtime = Overtime::with('detail')->where('nomor', $id)->first();
         $data = Detail::where('splid', $id)->get();
-        $employee = Staff::where([['dept', Auth::user()->dept],['corp',Auth::user()->corp]])->get();
+        $employee = Staff::where(function ($query) use ($overtime){
+            $query->where('dept', $overtime->dept)
+            ->where('corp', $overtime->corp)
+            ->whereNull('resign')
+            ->orWhere('resign', '=', '');
+        });
+        if($overtime->detail && count($overtime->detail) > 0) {
+            $filter = $overtime->detail->toArray();
+            $nik = [];
+            foreach($filter as $row) {
+                $nik[] = $row['nik'];
+            }
+            $employee = $employee->whereNotIn('nik', $nik);
+        }
+        // [['dept', $overtime->dept],['corp',$overtime->corp],['resign','=','']])->whereNull('resign')->orWhere('resign','=', '')
+        $employee = $employee->get();
         $idovertime = $id;
 
         $tanggal = Carbon::parse($overtime->tanggalspl);
@@ -402,8 +504,11 @@ class OvertimeController extends Controller
 
     public function store(Request $request)
     {
+        // dd(Dept::where('nama', $request->divisi)->first());
         try {
-             Overtime::create([
+             Overtime::updateOrCreate(
+                ['nomor' => $request->nomor],
+                [
                 'nomor'     => $request->nomor,
                 // 'hari'      => $request->hari,
                 // 'hspl'      => $request->hspl,
@@ -419,7 +524,7 @@ class OvertimeController extends Controller
                 'hr'        => $request->hr,
                 'catatan'   => $request->catatan,
                 'status'    => $request->status,
-                'corp'      => Corp::where('name', $request->bisnis)->first()->id,
+                'corp'      => Corp::where('name', 'like', $request->bisnis)->first()->id,
                 'dept'      => Dept::where('nama', $request->divisi)->first()->id,
                 'created_by' => Auth::user()->id,
             ]); 
@@ -466,6 +571,167 @@ class OvertimeController extends Controller
         $tahun  = $request->tahun;
         $pdf    = PDF::loadView('overtime.caprint', compact('data','bisnis','hari','bulan','tahun','datamenu'))->setPaper('a4', 'potrait');
         return $pdf->stream();
+    }
+
+    public function showData(Request $request, $type)
+    {
+        $limit = request('length');
+        $start = request('start');
+        $draw = request('draw');
+        $page = ($start / $limit) + 1;
+        $searchByFromdate = $request->searchByFromdate;
+        $searchByTodate = $request->searchByTodate;
+
+        if($type == 'all') {
+            $data = Overtime::has('detail')->where([['created_by', Auth::user()->id]]);
+            if(Auth::user()->div->id == 3 || Auth::user()->email == "mail.dwidajayatama@gmail.com")
+            {
+                $data = Overtime::has('detail');
+            }
+            $data = $data->where('is_revisi_makan', 0);
+        }
+        else if($type == 'manajer') {
+            if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
+                $data = Overtime::has('detail')
+                    ->where(function ($query) {
+                        $query
+                        ->whereIn('hr', ['revisi','ditolak'])
+                        ->orWhereNull('hr')
+                        ->whereIn('manajer',['diterima','ditolak']);
+                    })
+                    ->where('created_by', Auth::user()->id)
+                    ->whereNull('status');
+            }else{
+                $data = Overtime::has('detail')
+                ->where(function ($query) {
+                    $query
+                    ->whereIn('hr', ['revisi','ditolak'])
+                    ->orWhereNull('hr')
+                    ->whereIn('manajer',['diterima','ditolak']);
+                })
+                ->whereNull('status');
+            }
+            $data = $data->where('is_revisi_makan', 0);
+        }
+        else if($type == 'today') {
+            if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
+                $data = Overtime::has('detail')
+                ->where([['created_by', Auth::user()->id],['hr',null],['manajer',null],['tanggalspl', Carbon::today()]]);
+            }else{
+                $data = Overtime::has('detail')->where([['hr',null],['manajer',null]])->where('tanggalspl', Carbon::today());
+            }
+            $data = $data->where('is_revisi_makan', 0);
+        }
+        else if($type == 'hr') {
+            if(Auth::user()->admin == self::adminDept || Auth::user()->admin == self::headDep){
+                $data = Overtime::has('detail')
+                ->where([['created_by', Auth::user()->id],['hr','diterima'],['manajer','diterima']]);
+            }else{
+                $data = Overtime::has('detail')->where([['hr','diterima'],['manajer','diterima']]);
+            }
+            $data = $data->where('is_revisi_makan', 0);
+        }
+        else if($type == 'revisi-makan') {
+            $data = Overtime::where('is_revisi_makan', 1);
+            if(Auth::user()->admin == self::adminDept) {
+                $data = $data->where('created_by', Auth::user()->id);
+            }
+        }
+
+        if($searchByFromdate) {
+            $data = $data->where('tanggalspl','>=', $searchByFromdate);
+        }
+        if($searchByTodate) {
+            $data = $data->where('tanggalspl','<=', $searchByTodate);
+        }
+
+        $totalData = count($data->get());
+
+        $data->skip($start)->take($limit)->get();
+
+        $statspl = 0;
+
+        // if($type == 'manajer') {
+        //     $data = $data->filter(function($item) {
+        //         $day = date('N', strtotime($item->tanggalspl));
+        //         if(($day == 6 || $day == 7) && ($item->corp == '3' || $item->corp == '2')) {
+        //             // if ($item->ppic == 'diterima') {
+        //                 return $item;
+        //             // }
+        //         }
+        //         else {
+        //             return $item;
+        //         }
+        //     });
+        // }
+
+        if ($request->ajax()) {
+            $allData = DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('hari', function ($row) {
+                    $getTanggal = Carbon::parse($row->tanggalspl)->locale('id');
+                    $getTanggal->settings(['formatFunction' => 'translatedFormat']);
+                    return $getTanggal->format('l, j F Y');
+                })
+                ->addColumn('nomor', function ($row) {
+                    $nomor = $row->nomor;
+                    if($row->hr == 'revisi') {
+                        $nomor .= ' <font style="color:red;">[Revisi]</font>';
+                    }
+                    if($row->is_revisi_makan == 1) {
+                        $nomor .= ' <font style="color:red;">[Revisi Makan]</font>';
+                    }
+                    return $nomor;
+                })
+                ->addColumn('action', function ($row) use ($statspl, $type) {
+                    $url = route('overtimes.print', ['id' => $row->nomor]);        
+                    $btn = '<a target="_blank" href="'.$url.'" class="btn btn-success btn-sm" data-toggle="tooltip" title="Cetak"><i class="fa fa-print"></i></a>';
+                    if($type == 'revisi-makan') {
+                        $url = route('overtimes.revisi_makan', ['id' => $row->nomor]);
+                        $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
+                    }
+                    else {
+                        if($type != 'all') {
+                            if(Auth::user()->admin == self::hrStaff || Auth::user()->admin == self::superAdmin || (Auth::user()->admin == self::headDep && !$row->hr)){
+                                $url = route('overtimes.detailcreate', ['id' => $row->nomor,'withAction' => 1]);
+                                $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Approve"><i class="fa fa-check"></i></a>';
+                            }
+                        }
+                        if($row->hr == 'revisi' && $row->manajer == null) {
+                            $url = route('overtimes.detailcreate', ['id' => $row->nomor, 'revisi' => 1]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-primary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
+                        }
+                        if(!$row->manajer && Auth::user()->admin == self::adminDept) {
+                            $url = route('overtimes.detailcreate', ['id' => $row->nomor]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-secondary btn-sm" data-toggle="tooltip" title="Ubah"><i class="fa fa-edit"></i></a>';
+                        }
+                        if((!$row->manajer && !$row->hr && Auth::user()->admin == self::adminDept)||(!$row->manajer && !$row->hr && Auth::user()->admin == self::hrStaff)||(Auth::user()->admin == self::superAdmin)||(Auth::user()->admin == self::headDep && $statspl == 0)||(Auth::user()->admin == 10 && $statspl == 0)) {
+                            $url = route('overtimes.delete', ['id' => $row->id]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus"><i class="fa fa-trash"></i></a>';
+                        }
+                        else if($statspl == 0 && Auth::user()->admin != self::adminDept) {
+                            $url = route('overtimes.delete', ['id' => $row->id]);
+                            $btn .= '&nbsp;&nbsp;<a href="'.$url.'" class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus"><i class="fa fa-trash"></i></a>';
+                        }
+                        else {
+                            // $url = route('overtimes.print', ['id' => $row->nomor]);
+                            // $btn .= '&nbsp;&nbsp;<a target="_blank" href="'.$url.'" class="btn btn-success btn-sm" data-toggle="tooltip" title="Cetak"><i class="fa fa-print"></i></a>';
+                        }
+                    }
+                                        
+                    return $btn;
+                })
+                ->rawColumns(['action','hari','nomor'])
+                ->with([
+                    'page' => $page,
+                    'recordsTotal' => $totalData,
+                    'draw' => $draw,
+                    // 'data' => $data,
+                ])
+                ->setFilteredRecords($totalData)
+                ->make(true);
+            return $allData;
+        }
     }
 
     public function edit(Request $request,$id)
@@ -524,10 +790,52 @@ class OvertimeController extends Controller
 
         $emailmanajer = User::where([['divisi',$input['divisi']],['bisnis',$input['bisnis']],['admin',4]])->get('email')->first();
         
-        try {
+        $corp = Corp::where('name', $input['bisnis'])->first();
+        $dept = Dept::where('nama', $input['divisi'])->first();
 
-            $kontakManajer = Staff::where(['role' => 4, 'divisi' => $input['divisi'], 'bisnis' => $input['bisnis']])->first();
-            
+        try {
+            $services = new \App\Services\ExportService();
+
+            $approval = $services->onePersonAppApproval();
+
+
+            if(Auth::user()->id_gudang !== NULL) {
+                $id_gudang = Auth::user()->id_gudang;
+                $kontakManajer = Staff::whereHas('gudang', function ($query) use ($id_gudang) {
+                    $query->where('id_gudang', $id_gudang);
+                })
+                ->where('role', 4)
+                ->where(function ($query) {
+                    $query
+                    ->whereNull('resign')
+                    ->orWhere('resign','=', '');
+                });
+            }
+            else {
+                $kontakManajer = Staff::where('role', 4)
+                ->where(function ($query) {
+                    $query
+                    ->whereNull('resign')
+                    ->orWhere('resign','=', '');
+                });
+            }
+
+            if (isset($approval[$corp->id][$dept->id])) {
+                $kontakManajer = $kontakManajer
+                ->where('dept', $approval[$corp->id][$dept->id]['dept'])
+                ->where('corp', $approval[$corp->id][$dept->id]['corp']);
+            }
+            else {
+                $kontakManajer = $kontakManajer
+                ->where('dept', $dept->id)
+                ->where('corp', $corp->id);
+            }
+
+            $kontakManajer = $kontakManajer->first();
+            if ($kontakManajer && $kontakManajer->id_employees_swapable !== NULL) {
+                $kontakManajer = Staff::find($kontakManajer->id_employees_swapable);
+            }
+
             if(!$kontakManajer) {
                 return response()->json([
                     "status" => false,
@@ -621,18 +929,43 @@ class OvertimeController extends Controller
             // Notification::route('mail', $emailadmin->email)->notify(new ApproveNotification($details));
             // Notification::route('mail', $emailmanajer->email)->notify(new ApproveNotification($details));
 
-            // dd('send');
+            // sabtu minggu app spl ke ppic
+            $currentDaySpl = date('N', strtotime($spl->tanggalspl));
+
             if(!isset($input['manajer']) && !isset($input['hr']))
             {
                 $ovt = [
                     'nomor' => $input['nomor'],
                     'atasan' => $kontakManajer->id,
+                    'manajer' => 'manajer',
                 ];
     
                 $token = JWTHelper::encode(['overtimes' => $ovt], JWTHelper::jwtSecretKey, JWTHelper::algoJwt);
     
                 $link = route('overtimes.app', ['token' => $token]);
-    
+
+                $spl->update([
+                    'link' => $link,
+                ]);
+
+                // spl legano dan legano 5
+                if ($corp->id == 2 || $corp->id == 3) { 
+                    if(in_array(intval($currentDaySpl), [6,7])) {
+                        // PPIC Achmad Zainal Arifin
+                        if($kontakManajer->id != 2975) {
+                            $token2 = JWTHelper::encode(['overtimes' => [
+                                'nomor' => $input['nomor'],
+                                'atasan' => 2975,
+                                'manajer' => 'ppic',
+                            ]], JWTHelper::jwtSecretKey, JWTHelper::algoJwt);
+                            $link2 = route('overtimes.app', ['token' => $token2]);
+                            $spl->update([
+                                'link2' => $link2,
+                            ]);
+                        }
+                    }
+                }
+
                 return response()->json([
                     "status" => true,
                     "data" => [
@@ -646,7 +979,7 @@ class OvertimeController extends Controller
 
             $u = User::where('id', $spl->created_by)->first();
             $userOvertime = Staff::where(['role' => 5, 'dept' => $u->dept, 'corp' => $u->corp])->first();
-// dd($u);
+
             return response()->json([
                 "status" => true,
                 "data" => [
@@ -685,9 +1018,11 @@ class OvertimeController extends Controller
         $detail = Detail::where('splid',$id)->get();
         $makan = [];
         foreach($detail as $row) {
-            $makan[$row->makan] = isset($makan[$row->makan]) ? $makan[$row->makan] + 1 : 1;
+            if($row->makan != "") {
+                $makan[$row->makan] = isset($makan[$row->makan]) ? $makan[$row->makan] + 1 : 1;
+            }
         }
-        // dd($makan);
+        // dd($detail);
         // dd($overtime);
         $tanggal = Carbon::parse($overtime->tanggalspl);
         $tglSplSebelumnya['1hari'] = $tanggal->subDay()->isoFormat('dddd, D MMMM YYYY');
@@ -701,7 +1036,6 @@ class OvertimeController extends Controller
     public function insert(Request $request, $id)
     {
         $overtime = Overtime::where('nomor', $id)->first();
-        // dd($overtime);
         $employee = Staff::where('nik',$request->nik)->first();
         $data = Overtime::where('nomor', $request->nomor)->get();
         //$menitawal = substr($request->mulai,3,2);
@@ -749,6 +1083,23 @@ class OvertimeController extends Controller
             //         'makan'     => $request->makan
             //     ]);
             // }else{
+
+                $makan = '';
+
+                $tanggalSPL = Carbon::createFromFormat('Y-m-d', $overtime->tanggalspl);
+
+                if ($tanggalSPL->isWeekend()) {
+                    // tidak dapat makan
+                }
+                else {
+                    $jamAkhir = Carbon::createFromFormat('H:i', $request->akhir); 
+                    $isMakan = Carbon::createFromTime(20, 0); // jika akhir lebih dari jam 20:00
+
+                    if ($jamAkhir->gt($isMakan)) {
+                        $makan = $request->makan;
+                    }
+                }
+
                 Detail::create([
                     'splid'     => $request->nomor,
                     'nama'      => $employee->name,
@@ -758,14 +1109,16 @@ class OvertimeController extends Controller
                     'pekerjaan' => $request->pekerjaan,
                     'spk'       => $request->spk,
                     'nospk'     => $request->nospk,
+                    'uraian_produk2'    => $request->uraian_produk2,
                     'hasil2'    => $request->hasil2,
                     'persen2'   => $request->persen2,
+                    'uraian_produk'     => $request->uraian_produk,
                     'hasil'     => $request->hasil,
                     'persen'    => $request->persen,
                     'mulai'     => $request->mulai,
                     'akhir'     => $request->akhir,
                     'total'     => $total,
-                    'makan'     => $request->makan, // ''
+                    'makan'     => $makan, // ''
                     'waktu' => $overtime->waktu,
                 ]);
             // }
@@ -1582,6 +1935,50 @@ class OvertimeController extends Controller
                 "data" => []
             ]);
         }
+    }
+
+    public function setRevisiMakan(Request $request)
+    {
+        $overtime = Overtime::where([['tanggalspl', $request->revisi_tgl_spl]])
+        // ->where(function ($query) {
+        //     $query->where('manajer', 'diterima')
+        //         ->whereNotNull('nmmanajer');
+        // })
+        ->get();
+
+        foreach ($overtime as $row) {
+            $row->is_revisi_makan = 1;
+            $row->hide_menu_makan = $request->revisi_menu_makan;
+            $row->update();
+        }
+
+        return response()->json([
+            "status" => true,
+        ]);
+    }
+
+    public function formRevisi(Request $request, $id) 
+    {
+        $overtime = Overtime::with('detail')->where('nomor', $id)->first();
+        return view('pages.overtime.revisi', compact('overtime'));
+    }
+
+    public function postFormRevisi(Request $request, Overtime $id)
+    {
+        $idDetails = $request->input('id_detail');
+        $makan = $request->input('makan');
+
+        foreach ($idDetails as $key => $val) {
+            $detail = Detail::find($val);
+            $detail->makan = $makan[$val];
+            $detail->update();
+        }
+
+        $id->is_revisi_makan = 0;
+        $id->hide_menu_makan = null;
+        $id->update();
+
+        return redirect(route('overtimes.index'));
     }
 
     // public function selfUpdate()

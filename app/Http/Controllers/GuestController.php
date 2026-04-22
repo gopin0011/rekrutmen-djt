@@ -545,17 +545,17 @@ class GuestController extends Controller
         $withAction = $request->withAction;
 
         $noSpl = $idovertime = $data->overtimes->nomor;
-        $atasan = $data->overtimes->atasan;
+
+        $employee['staff'] = Staff::where(['id' => $data->overtimes->atasan])->first();
+        $employee['manajer'] = $data->overtimes->manajer ?? 'manajer';
+        $employee['nmmanajer'] = ($employee['manajer'] == 'manajer') ? 'nmmanajer' : 'nmppic';
 
         $overtime = Overtime::where('nomor', $noSpl)->first();
         $detail = Detail::where('splid', $noSpl)->get();
 
-        $employee = Staff::where(['id' => $atasan])->first();
-
         $tanggal = Carbon::parse($overtime->tanggalspl);
         $tglSplSebelumnya['1hari'] = $tanggal->subDay()->isoFormat('D MMMM YYYY');
         $tglSplSebelumnya['2hari'] = $tanggal->subDay(1)->isoFormat('D MMMM YYYY');
-        // dd($tglSplSebelumnya);
 
         return view('pages.overtime.app', compact('overtime', 'detail', 'employee', 'idovertime','tglSplSebelumnya'));
     }
@@ -564,11 +564,28 @@ class GuestController extends Controller
     {
         $spl = Overtime::find($id);
 
-        $spl->update([
-            'manajer'   => $request->manajer,
-            'nmmanajer' => $request->nmmanajer,
-            'catatan'   => $request->catatan,
-        ]);
+        // if ($request->manajer) {
+        //     $spl->update([
+        //         'manajer'   => $request->manajer,
+        //         'nmmanajer' => $request->nmmanajer,
+        //         'catatan'   => $request->catatan,
+        //     ]);
+        // }
+        // else {
+        //     $spl->update([
+        //         'ppic'   => $request->ppic,
+        //         'nmppic' => $request->nmppic,
+        //         'catatan'   => $request->catatan,
+        //     ]);
+        // }
+
+        $attributes = $request->manajer
+            ? ['manajer' => $request->manajer, 'nmmanajer' => $request->nmmanajer]
+            : ['ppic' => $request->ppic, 'nmppic' => $request->nmppic];
+
+        $attributes['catatan'] = $request->catatan;
+
+        $spl->update($attributes);
 
         return redirect()->back()->with("message", "Sukses Input Data");
     }

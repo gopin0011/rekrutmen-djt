@@ -142,27 +142,16 @@
                                 <td style="text-align: left;border: 1px solid #aaaaaa; font-size:8pt">{{$key}}</td>
                                 <td style="border: 1px solid #aaaaaa; font-size:8pt">{{count($row['people'])}}</td>
                                 <td style="text-align: left;border: 1px solid #aaaaaa; font-size:8pt">{{$row['kegiatan']}}</td>
-                                <td style="text-align: right;border: 1px solid #aaaaaa; font-size:8pt">Rp. {{ number_format(str_replace('.', '', count($row['people']) * 15000)) }}</td>
+                                <td style="text-align: right;border: 1px solid #aaaaaa; font-size:8pt">Rp. {{ number_format(str_replace('.', '', $row['makan'] * 15000)) }}</td>
                             </tr>
                             @php
                                 $last = $loop->iteration;
                                 $total+=count($row['people']);
-                                $totalRupiah += count($row['people']) * 15000;
+                                $totalRupiah += $row['makan'] * 15000;
                             @endphp
                             @endforeach
 
-                            @foreach ($r['pengajuanDana']['detail'] as $key => $row)
-                            @php
-                                $last += 1;
-                                $totalRupiah += $row[1];
-                            @endphp 
-                            <tr>
-                                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $last }}</td>
-                                <td colspan="2" style="text-align: left;border: 1px solid #aaaaaa; font-size:8pt">{{$row[0]}}</td>
-                                <td style="border: 1px solid #aaaaaa; font-size:8pt"></td>
-                                <td style="text-align: right;border: 1px solid #aaaaaa; font-size:8pt">Rp. {{ number_format(str_replace('.', '', $row[1])) }}</td>
-                            </tr>
-                            @endforeach
+                            
                         @endforeach
                         <tr>
                             <td style="border: 1px solid #aaaaaa; font-size:8pt"></td>

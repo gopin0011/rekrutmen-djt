@@ -74,6 +74,7 @@
                                     <option value="0">Tidak diterima</option>
                                     <option value="1">Diterima</option>
                                     <option value="2">Hold</option>
+                                    <option value="3">Dipertimbangkan</option>
                                 </select>
                             </div>
                             <div class="input-group mb-3 col-md-6">
@@ -147,6 +148,13 @@
                 <th>Alamat</th>
                 <th>Kontak</th>
                 <th>Email</th>
+                <!-- <th>namahr</th>
+                <th>inthr</th>
+                <th>namauser</th>
+                <th>intuser</th>
+                <th>namamana</th>
+                <th>intmana</th>-->
+                <th>hasil</th> 
                 <!-- <th>Pendidikan Terakhir</th>
                 <th>Sekolah</th>
                 <th>Posisi Terakhir</th>
@@ -422,6 +430,34 @@
                         searchable: false,
                         orderable: false,
                     },
+                    // {
+                    //     data: 'namahr',
+                    //     name: 'namahr',
+                    // },
+                    // {
+                    //     data: 'inthr',
+                    //     name: 'inthr',
+                    // },
+                    // {
+                    //     data: 'namauser',
+                    //     name: 'namauser',
+                    // },
+                    // {
+                    //     data: 'intuser',
+                    //     name: 'intuser',
+                    // },                    
+                    // {
+                    //     data: 'namamana',
+                    //     name: 'namamana',
+                    // },
+                    // {
+                    //     data: 'intmana',
+                    //     name: 'intmana',
+                    // },                    
+                    {
+                         data: 'hasiljoin',
+                         name: 'hasiljoin',
+                    },   
                     // {
                     //     data: 'tingkat',
                     //     name: 'tingkat',

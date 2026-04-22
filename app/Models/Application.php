@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Application extends Model
 {
@@ -33,5 +34,32 @@ class Application extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
+    public function staff()
+    {
+        return $this->user()->with('staff');
+    }
+
+    public function getHasilprintAttribute()
+    {
+        switch ($this->attributes["hasil"]) {
+            case '0': $hasil = "Tidak Diterima"; break;
+            case '1': $hasil = "Diterima"; break;
+            case '2': $hasil = "Hold"; break;
+            case '3': $hasil = "Dipertimbangkan"; break;
+            default: $hasil = $this->attributes["hasil"]; break;
+        }
+        
+        
+        $joindate = $this->attributes["jadwalgabung"] ? Carbon::parse($this->attributes["jadwalgabung"])->locale('id')->settings(['formatFunction' => 'translatedFormat'])->format('l, j F Y') : null;
+        
+        if ($hasil == "Diterima" && ($this->attributes["jadwalgabung"] == NULL || $this->attributes["jadwalgabung"] == "")) {
+            $joindate = $this->staff->staff->joindate ?? null;
+            
+            if ($joindate)
+                $joindate = Carbon::parse($joindate)->locale('id')->settings(['formatFunction' => 'translatedFormat'])->format('l, j F Y');
+        }
+        return ['hasil' => $hasil, 'joindate' => $joindate ?? ''];
     }
 }

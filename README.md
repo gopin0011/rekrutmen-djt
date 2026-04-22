@@ -1,3 +1,15 @@
+$user = \App\Models\User::where('email', 'mail.dwidajayatama@gmail.com')->first();
+$user->password = Hash::make('123456');
+$user->save();
+
+sudo chmod -R 775 storage bootstrap/cache
+sudo chown -R erfin:www-data storage bootstrap/cache
+
+
+docker exec -u root rekrutmen-app chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+docker exec -u root rekrutmen-app chmod -R 775 /var/www/storage /var/www/bootstrap/cache
+
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

@@ -50,13 +50,7 @@
                   </li>
                   @endforeach
 
-                  @foreach($r['pengajuanDana']['detail'] as $key => $row)
-                  <li class="nav-item">
-                    <small class="nav-link">
-                      {{$row[0]}} <span class="float-right badge bg-primary">Rp. {{ number_format(str_replace('.', '', $row[1])) }}</span>
-                    </small>
-                  </li>
-                  @endforeach
+                  
                 @endforeach
 
 <!--

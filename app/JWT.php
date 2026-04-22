@@ -13,6 +13,10 @@ namespace App\JWT;
  * @license  http://opensource.org/licenses/BSD-3-Clause 3-clause BSD
  * @link     https://github.com/firebase/php-jwt
  */
+
+use UnexpectedValueException;
+use DomainException;
+
 class JWT
 {
 	const jwtSecretKey = "karirDJT";

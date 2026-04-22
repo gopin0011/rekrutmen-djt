@@ -12,7 +12,7 @@
             {{ $item['text'] }}
 
             @isset($item['label'])
-                <span class="{{$item['text'] == 'Reschedule' ? 'badge-notif' : ''}} badge badge-{{ $item['label_color'] ?? 'primary' }} right">
+                <span class="{{$item['text'] != '' ? 'badge-notif-'.$item['text'] : ''}} badge badge-{{ $item['label_color'] ?? 'primary' }} right">
                     {{ $item['label'] }}
                 </span>
             @endisset

@@ -17,12 +17,12 @@
 @yield('css')
 </head>
 
-<body style="margin-top:50; margin: 0px auto; width: 90%">
+<body style="margin-top:50; margin: 1.5em auto; width: 90%">
 <div class="container"> 
 @yield('content')
 </div>
 
-
+<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
 @yield('js')
 </body>
 

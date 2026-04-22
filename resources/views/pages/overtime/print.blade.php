@@ -10,19 +10,19 @@
             font-family:'Arial';
             color:#333;
             text-align:left;
-            font-size:12px;
-            margin: 0px;
+            font-size:6.7px;
+            /* margin: 0px; */
         }
         .container{
             margin:0 auto;
             margin-top:35px;
-            padding:40px;
-            width:750px;
+            /* padding:40px; */
+            /* width:750px; */
             height:auto;
             background-color:#fff;
         }
         caption{
-            font-size:20px;
+            /* font-size:20px; */
             margin-bottom:15px;
         }
         table{
@@ -33,12 +33,12 @@
             border:0px solid #333;
             border-collapse:collapse;
             margin:0 auto;
-            width:90%;
+            width:98.5%;
         }
         th{
             padding:3px;
-            border:1px solid #aaaaaa;  
-            font-size: 10pt;
+            border:1px solid #cccccc;  
+            /* font-size: 10pt; */
             background-color: #cccccc;
         }
         
@@ -69,7 +69,7 @@
         .page-break {
             page-break-after: always;
         }
-        @page { margin: 40px auto; }
+        @page { margin: 10px auto; }
 
         /* @page { margin: 100px 20px 20px 20px; } */
         /* header { position: fixed; top: -50px; left: 0px; right: 20px; height: 50px; } */
@@ -84,134 +84,153 @@
         <table class="table">
             <tr>
                 <td style="text-align: left"><strong>SURAT PERINTAH LEMBUR</strong></td>
-                <td style="text-align: right"><img src="{{asset('logo.png')}}" width="200"></td>
+                <td style="text-align: right"><img src="{{asset('logo.png')}}" height="50px"></td>
             </tr>
             
         </table>
     </header>
-    <br>
-    <br>
     <table class="table">
         <thead>
             <tr>
-                <td colspan="13">
+                <td colspan="16">
                     <table>
                         <tr>
-                            <td style="text-align: left;font-size:8pt">Tanggal SPL    : <strong>{{ \Carbon\Carbon::parse($overtime->created_at)->locale('id')->settings(['formatFunction' => 'translatedFormat'])->format('j F Y') }}</strong></td>
-                            <td style="text-align: right;font-size:8pt">Departemen/Divisi   : <strong>{{ $overtime->bisnis }}/{{ $overtime->divisi }}</strong></td>
+                            <td style="text-align: left;">Tanggal SPL    : <strong>{{ \Carbon\Carbon::parse($overtime->created_at)->locale('id')->settings(['formatFunction' => 'translatedFormat'])->format('j F Y') }}</strong></td>
+                            <td style="text-align: right;">Departemen/Divisi   : <strong>{{ $overtime->bisnis }}/{{ $overtime->divisi }}</strong></td>
                         </tr>
                         <tr>
-                            <td style="text-align: left;font-size:8pt">Nomor SPL    : <strong>{{ $overtime->nomor }}</strong></td>
-                            <td style="text-align: right;font-size:8pt">Waktu Lembur    : <strong>{{ $overtime->waktu }}</strong></td>
+                            <td style="text-align: left;">Nomor SPL    : <strong>{{ $overtime->nomor }}</strong></td>
+                            <td style="text-align: right;">Waktu Lembur    : <strong>{{ $overtime->waktu }}</strong></td>
                         </tr>
                         <tr>
-                            <td style="text-align: left;font-size:8pt">Tanggal Lembur   : <strong>{{ \Carbon\Carbon::parse($overtime->tanggalspl)->locale('id')->settings(['formatFunction' => 'translatedFormat'])->format('l, j F Y') }}</strong></td>
-                            <td style="text-align: right;font-size:8pt">Shift    : <strong>{{ $overtime->shift }}</strong></td>
+                            <td style="text-align: left;">Tanggal Lembur   : <strong>{{ \Carbon\Carbon::parse($overtime->tanggalspl)->locale('id')->settings(['formatFunction' => 'translatedFormat'])->format('l, j F Y') }}</strong></td>
+                            <td style="text-align: right;">Shift    : <strong>{{ $overtime->shift }}</strong></td>
                         </tr>
                     </table>
                 </td>
             </tr>
             <tr>
-                <th rowspan="2" style="font-size:8pt">NIK</th>
-                <th rowspan="2" style="font-size:8pt">Nama</th>
-                <th rowspan="2" style="font-size:8pt">Jabatan</th>
-                <th rowspan="2" style="font-size:8pt">Pekerjaan</th>
-                <th rowspan="2" style="font-size:8pt">SPK</th>
-                <th rowspan="2" style="font-size:8pt">No. SPK</th>
-                <th colspan="2" style="font-size:8pt">{{$tglSplSebelumnya['2hari']}}</th>
-                <th colspan="2" style="font-size:8pt">{{$tglSplSebelumnya['1hari']}}</th>
-                <th colspan="2" style="font-size:8pt">Jam Lembur</th>
-                <th style="font-size:8pt">Total Jam</th>
-                <!-- <th style="font-size:8pt">Berakhir</th> -->
-                <!-- <th style="font-size:8pt">Lembur</th> -->
+                <th rowspan="2" style="width: 11px;">No</th>
+                <th rowspan="2" style="width: 30px;">NIK</th>
+                <th rowspan="2" style="width: 110px;">Nama</th>
+                <th rowspan="2" style="width: 81px;">Jabatan</th>
+                <th rowspan="2">Pekerjaan</th>
+                <th rowspan="2" style="width: 30px;">SPK</th>
+                <th rowspan="2" style="width: 70px;">No. SPK</th>
+                <th colspan="3">{{$tglSplSebelumnya['2hari']}}</th>
+                <th colspan="3">{{$tglSplSebelumnya['1hari']}}</th>
+                <th colspan="2">Jam Lembur</th>
+                <th >Total Jam</th>
+                <!-- <th >Berakhir</th> -->
+                <!-- <th >Lembur</th> -->
             </tr>
             <tr>
-                <!-- <th style="font-size:8pt">NIK</th> -->
-                <!-- <th style="font-size:8pt">Nama</th> -->
-                <!-- <th style="font-size:8pt">Jabatan</th> -->
-                <!-- <th style="font-size:8pt">Pekerjaan</th> -->
-                <!-- <th style="font-size:8pt">SPK</th> -->
-                <!-- <th style="font-size:8pt">No. SPK</th> -->
-                <th style="font-size:8pt">Hasil</th>
-                <th style="font-size:8pt">Persen</th>
-                <th style="font-size:8pt">Hasil</th>
-                <th style="font-size:8pt">Persen</th>
-                <th style="font-size:8pt">Mulai</th>
-                <th style="font-size:8pt">Berakhir</th>
-                <th style="font-size:8pt">Lembur</th>
+                <!-- <th >NIK</th> -->
+                <!-- <th >Nama</th> -->
+                <!-- <th >Jabatan</th> -->
+                <!-- <th >Pekerjaan</th> -->
+                <!-- <th >SPK</th> -->
+                <!-- <th >No. SPK</th> -->
+                <th style="width: 147px;">Uraian Produk</th>
+                <th style="width: 15px;">Hasil</th>
+                <th style="width: 15px;">Persen</th>
+                <th style="width: 147px;">Uraian Produk</th>
+                <th style="width: 15px;">Hasil</th>
+                <th style="width: 15px;">Persen</th>
+                <th style="width: 31px;">Mulai</th>
+                <th style="width: 31px;">Berakhir</th>
+                <th style="width: 23px;">Lembur</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($detail as $row)
-            <tr>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->nik }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->nama }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->jabatan }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->pekerjaan }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->spk }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->nospk }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->hasil2 }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->persen2 }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->hasil }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->persen }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->mulai }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ $row->akhir }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ intdiv(($row->total),60) .'.'. ($row->total)%60 }}</td>
+            <tr style="{{intdiv(($row->total),60) < 3 ? 'font-weight: bold;' : ''}}">
+                <td style="border: 1px solid #cccccc;">{{ $loop->index+1 }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->nik }}</td>
+                <td style="border: 1px solid #cccccc; text-align: left;">{{ $row->nama }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->jabatan }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->pekerjaan }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->spk }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->nospk }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->uraian_produk2 }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->hasil2 }}</td>
+                <td style="border: 1px solid #cccccc;">{{ Str::contains($row->persen2,"%") ? $row->persen2 : $row->persen2." %" }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->uraian_produk }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->hasil }}</td>
+                <td style="border: 1px solid #cccccc;">{{ Str::contains($row->persen,"%") ? $row->persen : $row->persen." %" }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->mulai }}</td>
+                <td style="border: 1px solid #cccccc;">{{ $row->akhir }}</td>
+                <td style="border: 1px solid #cccccc;">{{ intdiv(($row->total),60) .'.'. ($row->total)%60 }}</td>
             </tr>
             @endforeach
             <tr>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt" colspan="12">TOTAL WAKTU LEMBUR</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt">{{ intdiv(($detail->sum('total')),60) .'.'. ($detail->sum('total'))%60 }}</td>
+                <td style="border: 1px solid #cccccc;" colspan="15">TOTAL WAKTU LEMBUR</td>
+                <td style="border: 1px solid #cccccc;">{{ intdiv(($detail->sum('total')),60) .'.'. ($detail->sum('total'))%60 }}</td>
             </tr>
         </tbody>
     </table>
 
-    <table style="margin-top:30px" class="table">
+    <table style="margin-top:10px" class="table">
         <tbody>
             <tr>
-                <th style="font-size:8pt">Diajukan oleh,</th>
-                <th style="font-size:8pt">Disetujui oleh,</th>
-                <th style="font-size:8pt">Diketahui oleh,</th>
+                <th >Diajukan oleh,</th>
+                <th >Disetujui oleh,</th>
+                <th >Diketahui oleh,</th>
                 <th></th>
             </tr>
             <tr>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt; height: 60px;vertical-align: bottom;">{{ $overtime->pemohon }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt;vertical-align: bottom;">{{ $overtime->nmmanajer }}</td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt;vertical-align: bottom;">
+                <td style="border: 1px solid #cccccc; height: 60px;vertical-align: bottom;">{{ $overtime->pemohon }}</td>
+                <td style="border: 1px solid #cccccc; vertical-align: bottom;">{{ $overtime->nmmanajer }}</td>
+                <td style="border: 1px solid #cccccc; vertical-align: bottom;">
                 <table>
                     <tr>
-                        <td>{{ $overtime->nmhr }}</td>
                         @if($overtime->corp == '1')
-                            @if($overtime->dept == '9' || $overtime->dept == '10' || $overtime->dept == '11' || $overtime->dept == '12' || $overtime->dept == '13' || $overtime->dept == '15' || $overtime->dept == '16' || $overtime->dept == '18' || $overtime->dept == '25')
+                            <!-- @if($overtime->dept == '9' || $overtime->dept == '10' || $overtime->dept == '12' || $overtime->dept == '13' || $overtime->dept == '15' || $overtime->dept == '16' || $overtime->dept == '18' || $overtime->dept == '25')
                             <td>Achmad Zainal Arifin</td>
-                            @endif
+                            @endif -->
                         @elseif($overtime->corp == '2')
                             @if($overtime->dept == '24' || $overtime->dept == '27' || $overtime->dept == '33')
                             <td>Justinus Iwan Soerjono</td>
-                            @elseif($overtime->dept == '9' || $overtime->dept == '20' || $overtime->dept == '21' || $overtime->dept == '22' || $overtime->dept == '23' || $overtime->dept == '25')
+                            @elseif($overtime->dept == '9' || $overtime->dept == '20' || $overtime->dept == '21' || $overtime->dept == '22' || $overtime->dept == '23' || $overtime->dept == '25' || $overtime->dept == '36')
+                                @if(date('N', strtotime($overtime->tanggalspl)) === 6 || date('N', strtotime($overtime->tanggalspl)) === 7)
+                                <td>{{ $overtime->nmppic }}</td>
+                                @else
+                                <td>Achmad Zainal Arifin</td>
+                                @endif
                             <td>Justinus Iwan Soerjono</td>
+                            @endif
+                        @elseif($overtime->corp == '3')
+                            @if($overtime->dept != '14')
+                                @if(date('N', strtotime($overtime->tanggalspl)) === 6 || date('N', strtotime($overtime->tanggalspl)) === 7)
+                                <td>{{ $overtime->nmppic }}</td>
+                                @else
                             <td>Achmad Zainal Arifin</td>
+                                @endif
+                            <td>Justinus Iwan Soerjono</td>
                             @endif
                         @endif
+                        <td>{{ $overtime->nmhr }}</td>
                     </tr>
                 </table>
                 </td>
-                <td style="border: 1px solid #aaaaaa; font-size:8pt;vertical-align: bottom;">
+                <td style="border: 1px solid #cccccc;vertical-align: bottom;">
                     <table style="border:0px solid #333;border-collapse:collapse;">
                         <tr>
                             <td colspan="2"></td>
                         </tr>
                         @php $total = 0; @endphp
                         @foreach ($makan as $key => $data)
-                        @php $total+= $data; @endphp
+                        @php 
+                        $total+= $data; 
+                        @endphp
                         <tr>
-                            <td style="border-bottom: 1px solid #aaaaaa; font-size:8pt">{{$key}}</td>
-                            <td style="border-bottom: 1px solid #aaaaaa; font-size:8pt">{{$data}}</td>
+                            <td style="border-bottom: 1px solid #cccccc;">{{$key}}</td>
+                            <td style="border-bottom: 1px solid #cccccc;">{{$data}}</td>
                         </tr>
                         @endforeach
                         <tr>
-                            <td style="font-size:8pt; background-color: #cccccc;">Total</td>
-                            <td style="font-size:8pt; background-color: #cccccc;">{{$total}}</td>
+                            <td style="background-color: #cccccc;">Total</td>
+                            <td style="background-color: #cccccc;">{{$total}}</td>
                         </tr>
                     </table>
                 </td>

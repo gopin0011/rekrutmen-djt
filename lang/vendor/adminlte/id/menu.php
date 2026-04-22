@@ -52,4 +52,5 @@ return [
     'mana_spl'                      => 'SPL Disetujui Manajer',
     'hr_spl'                      => 'SPL Disetujui HR',
     'spl_form'                      => 'Form SPL',
+    'daftar_izin' => 'All List',
 ];

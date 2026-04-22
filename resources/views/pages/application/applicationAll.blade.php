@@ -79,32 +79,32 @@
     <header>
         <table>
             <tr>
-                <td style="text-align: left"><img src="data:image/{{ $item['logo_type'] }};base64,{{ $item['logo'] }}" width="250"></td>
-                <td><h2>APLIKASI PELAMAR</h2></td>
+                <td style="text-align: left"><img src="data:image/{{ $item['logo_type'] }};base64,{{ $item['logo'] }}" height="50px"></td>
+                <td style="text-align: right"><h2>APLIKASI PELAMAR</h2></td>
             </tr>
         </table>
     </header>
 
     <table>
-            <tr>
-                <td style="width: auto; text-align: right">Posisi yang dilamar</td>
+            <tr style="text-align: right">
+                <td style="width: auto;">Posisi yang dilamar</td>
                 <td style="width:5px;">:</td>
-                <td style="width: 120px; text-align: left;">{{ $item['posisi'] }}</td>
+                <td style="width: 100px;">{{ $item['posisi'] }}</td>
             </tr>
-            <tr>
-                <td style="width: auto; text-align: right">Posisi lain yang diminati</td>
-                <td style="width:5px">:</td>
-                <td style="width: 120px; text-align: left;">{{ $item['posisialt'] }}</td>
+            <tr style="text-align: right">
+                <td>Posisi lain yang diminati</td>
+                <td>:</td>
+                <td>{{ $item['posisialt'] }}</td>
             </tr>
-            <tr>
-                <td style="width: auto; text-align: right">Sumber informasi lowongan</td>
-                <td style="width:5px">:</td>
-                <td style="width: 120px; text-align: left;">{{ $item['data']->info }}</td>
+            <tr style="text-align: right">
+                <td>Sumber informasi lowongan</td>
+                <td>:</td>
+                <td>{{ $item['data']->info }}</td>
             </tr>
-            <tr>
-                <td style="width: auto; text-align: right">Memiliki kerabat/saudara di PT. Dwida Jaya Tama</td>
-                <td style="width:5px">:</td>
-                <td style="width: 120px; text-align: left;">
+            <tr style="text-align: right">
+                <td>Memiliki kerabat/saudara di PT. Dwida Jaya Tama</td>
+                <td>:</td>
+                <td>
                     @if( $item['data']->kerabat == null)
                         {{ 'Tidak' }}
                     @else
@@ -113,16 +113,16 @@
                 </td>
             </tr>
 
-            <tr>
-                <td style="width: auto; text-align: right">Jika "Ya", tuliskan nama dan posisinya</td>
-                <td style="width:5px">:</td>
-                <td style="width: 120px; text-align: left;">{{ $item['data']->kerabat }}</td>
+            <tr style="text-align: right">
+                <td>Jika "Ya", tuliskan nama dan posisinya</td>
+                <td>:</td>
+                <td>{{ $item['data']->kerabat }}</td>
             </tr>
 
-            <tr>
-                <td style="width: auto; text-align: right">Jadwal interview</td>
-                <td style="width:10px">:</td>
-                <td style="width: 120px; text-align: left;"><strong>{{ $item['tanggal'] }}</strong></td>
+            <tr style="text-align: right">
+                <td>Jadwal interview</td>
+                <td>:</td>
+                <td><strong>{{ $item['tanggal'] }}</strong></td>
             </tr>
     </table>
 

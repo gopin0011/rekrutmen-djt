@@ -27,7 +27,7 @@ class AdminSPLNotification extends Mailable
     {
         $peoples = $this->data;
 
-        return $this->cc('gopin.ipin@gmail.com', 'Multimedia')->markdown('pages.overtime.mail')->with('peoples', $peoples);
+        return $this->markdown('pages.overtime.mail')->with('peoples', $peoples); // ->cc('gopin.ipin@gmail.com', 'Multimedia')
     }
 
     // private $details;

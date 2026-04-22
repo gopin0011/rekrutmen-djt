@@ -115,6 +115,9 @@ Route::group(['middleware' => ['auth','rolebasedlogin', 'cors']], function () {
     // APPLICATION
     Route::get('applications/print/{id}', [ApplicationController::class, 'print'])->name('applications.print');
 
+    // cetak pdf
+    Route::get('applications/print-to-pdf/10550', [ApplicationController::class, 'print_export'])->name('applications.print_export');
+
     Route::get('applications/data/{id}', [ApplicationController::class, 'showData'])->name('applications.data');
     Route::get('applications/all', [ApplicationController::class, 'indexAll'])->name('applications.all');
     Route::get('applications/data-all', [ApplicationController::class, 'getDataAll'])->name('applicants.data-all');
@@ -235,7 +238,12 @@ Route::group(['middleware' => ['auth','rolebasedlogin', 'cors']], function () {
         Route::post('/import-xls', [OvertimeController::class, 'importXlsStaff'])->name('doUploadStaff');
         Route::get('spl-form/export/2/{tanggalspl}', [OvertimeController::class, 'exportDetailSpl'])->name('exportDetailSpl');
         Route::post('spl-form/import/2/{tanggalspl}', [OvertimeController::class, 'importDetailSpl'])->name('importDetailSpl');
-        
+
+        Route::post('set-revisi-makan', [OvertimeController::class, 'setRevisiMakan'])->name('setRevisiMakan');
+        Route::get('revisi-makan', [OvertimeController::class, 'revisiMakan']);
+        Route::get('form-revisi/{id}', [OvertimeController::class, 'formRevisi'])->name('overtimes.revisi_makan');
+        Route::post('form-revisi/{id}', [OvertimeController::class, 'postFormRevisi'])->name('overtimes.post.revisi_makan');
+
     });
 
     // encrypt or update
@@ -250,6 +258,17 @@ Route::group(['middleware' => ['auth','rolebasedlogin', 'cors']], function () {
     // Route::get('encrypt/study', [\App\Http\Controllers\ApplicantStudyController::class, 'convert']);
     // Route::get('encrypt/ref', [\App\Http\Controllers\ApplicantReferenceController::class, 'convert']);
     // Route::get('encrypt/fam', [\App\Http\Controllers\ApplicantFamilyController::class, 'convert']);
+
+    Route::post('/broadcasting/auth', [\App\Http\Controllers\PusherController::class, 'pusherAuth']);
+    Route::get('/test', [\App\Http\Controllers\PusherController::class, 'broadcast']);
+    Route::get('notifications/get', [\App\Http\Controllers\NotificationController::class, 'get']);
+    Route::get('notifications/mark-all', [\App\Http\Controllers\NotificationController::class, 'markAll'])->name('notification.markall');
+
+
+    Route::group(['prefix' => 'permission'], function() {
+        Route::get('/', [\App\Http\Controllers\PermissionController::class, 'index'])->name('permission.home');
+        Route::post('/acc/{id}', [\App\Http\Controllers\PermissionController::class, 'update'])->name('permission.acc');
+    });
 });
 
 Route::get('user-interview-add/{token}', [\App\Http\Controllers\GuestController::class, 'formUserInterview'])->name('user.form.add.interview');
@@ -299,6 +318,18 @@ Route::get('interviews/share/{id}/{userId}/{type}', [\App\Http\Controllers\Guest
 
 Route::get('overtimes/app/{token}', [\App\Http\Controllers\GuestController::class, 'approveSPL'])->name('overtimes.app');
 Route::post('overtimes/app/{id}', [\App\Http\Controllers\GuestController::class, 'postSpl'])->name('overtimes.app.post');
+
+Route::get('izin', [\App\Http\Controllers\PermissionController::class, 'izin'])->name('app.izin.home');
+Route::post('izin/save', [\App\Http\Controllers\PermissionController::class, 'save'])->name('app.izin.save');
+Route::post('izin/otp/create', [\App\Http\Controllers\PermissionController::class, 'otpCreate'])->name('app.izin.otp.create');
+Route::post('izin/otp/search', [\App\Http\Controllers\PermissionController::class, 'otp'])->name('app.izin.otp.search');
+Route::get('izin/test', function(){
+        // $permission_type = \App\Models\PermissionType::all();
+        $data = \App\Models\Permission::with('staff')->find(29);
+        return view('pages.permission.out_pdf', compact('data'));
+    });
+
+Route::get('all-notif', [\App\Http\Controllers\NotificationController::class, 'all'])->name('all.notifications');
 
 Route::get('debug/{token}', [\App\Http\Controllers\GuestController::class, 'debug'])->name('debug');
 // Route::get('test', [\App\Http\Controllers\GuestController::class, 'test'])->name('test');

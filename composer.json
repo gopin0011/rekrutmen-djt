@@ -10,6 +10,7 @@
     "require": {
         "php": "^8.1",
         "barryvdh/laravel-dompdf": "^2.0",
+        "diglactic/laravel-breadcrumbs": "^8.1",
         "goodnesskay/laravelpdfviewer": "^1.0",
         "grofgraf/laravel-pdf-merger": "^1.0",
         "guzzlehttp/guzzle": "^7.2",
@@ -20,7 +21,9 @@
         "laravel/tinker": "^2.8",
         "laravel/ui": "^4.2",
         "phpoffice/phpspreadsheet": "^1.29",
+        "pusher/pusher-php-server": "^7.2",
         "symfony/process": "^6.2",
+        "twilio/sdk": "^7.13",
         "yajra/laravel-datatables": "^9.0"
     },
     "require-dev": {

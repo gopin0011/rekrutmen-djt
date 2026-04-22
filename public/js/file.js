@@ -8,7 +8,9 @@ async function getNotifications() {
   try {
     // Tambahkan query parameter dengan idTerakhir
     // var url = 'https://api.example.com/notifications?id=' + idTerakhir;
-    const API_URL = 'http://localhost/php8/rekrutmen-djt/notifications?notifiable_id=';
+    // console.log(window.APP.APP_URL+`/notifications?notifiable_id=`);
+    
+    const API_URL = window.APP.APP_URL+`/notifications?notifiable_id=`;
     var url = API_URL + idTerakhir;
     var response = await fetch(url);
     var notifications = await response.json();
@@ -40,7 +42,7 @@ async function getNotifications() {
 
       // $('.badge-notif').text(jumlahNotifikasiSebelumnya);
     }
-    $('.badge-notif').text(jumlahNotifikasiSebelumnya);
+    $('.notif-Reschedule').text(jumlahNotifikasiSebelumnya);
   } catch (error) {
     // Tangani kesalahan yang terjadi saat mengambil data dari API
     console.log(error);

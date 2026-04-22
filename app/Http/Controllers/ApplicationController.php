@@ -122,6 +122,90 @@ class ApplicationController extends Controller
         return $pdf->stream();
     }
 
+    public function print_export($id = 10550)
+    {
+        $data = Application::find($id);
+        $user = User::find($data->user_id);
+        $posisi = Vacancy::find($data->posisi)->name;
+        $posisialt = ($data->posisialt) ? Vacancy::find($data->posisialt)->name : '';
+
+        $getTanggal = Carbon::parse($data->jadwalinterview)->locale('id');
+        $getTanggal->settings(['formatFunction' => 'translatedFormat']);
+        $tanggal = $getTanggal->format('l, j F Y');
+
+        $profil = ApplicantProfile::with(['jk', 'religi'])->where('user_id',$user->id)->first();
+        $gender = ($profil) ? $profil->jk->name : '';
+        $agama = ($profil) ? $profil->religi->name : '';
+
+        $getTanggalLahir = $profil ? Carbon::parse($profil->tanggallahir)->locale('id') : '';
+        $profil ? $getTanggalLahir->settings(['formatFunction' => 'translatedFormat']) : '';
+        $tanggallahir = $profil ? $getTanggalLahir->format('j F Y') : '';
+
+        $ayah = DB::table('applicant_families')
+        ->join('gender','gender.id','=','applicant_families.gender')
+        ->leftJoin('studygrade','studygrade.id','=','applicant_families.pendidikan')
+        ->where('applicant_families.status','=','Ayah')
+        ->select('applicant_families.nama as nama','applicant_families.status as status', 'gender.name as gender', 'studygrade.name as pendidikan','applicant_families.ttl as ttl', 'applicant_families.pekerjaan as pekerjaan')
+        ->where('user_id',$user->id)->first();
+
+        $ibu = DB::table('applicant_families')
+        ->join('gender','gender.id','=','applicant_families.gender')
+        ->leftJoin('studygrade','studygrade.id','=','applicant_families.pendidikan')
+        ->where('applicant_families.status','=','Ibu')
+        ->select('applicant_families.nama as nama','applicant_families.status as status', 'gender.name as gender', 'studygrade.name as pendidikan','applicant_families.ttl as ttl', 'applicant_families.pekerjaan as pekerjaan')
+        ->where('user_id',$user->id)->first();
+
+        $kakak = DB::table('applicant_families')
+        ->join('gender','gender.id','=','applicant_families.gender')
+        ->leftJoin('studygrade','studygrade.id','=','applicant_families.pendidikan')
+        ->where('applicant_families.status','=','Kakak')
+        ->select('applicant_families.nama as nama','applicant_families.status as status', 'gender.name as gender', 'studygrade.name as pendidikan','applicant_families.ttl as ttl', 'applicant_families.pekerjaan as pekerjaan')
+        ->where('user_id',$user->id)->get();
+
+        $adik = DB::table('applicant_families')
+        ->join('gender','gender.id','=','applicant_families.gender')
+        ->leftJoin('studygrade','studygrade.id','=','applicant_families.pendidikan')
+        ->where('applicant_families.status','=','Adik')
+        ->select('applicant_families.nama as nama','applicant_families.status as status', 'gender.name as gender', 'studygrade.name as pendidikan','applicant_families.ttl as ttl', 'applicant_families.pekerjaan as pekerjaan')
+        ->where('user_id',$user->id)->get();
+
+        $pasangan = DB::table('applicant_families')
+        ->select('applicant_families.nama as nama','applicant_families.status as status', 'gender.name as gender', 'studygrade.name as pendidikan','applicant_families.ttl as ttl', 'applicant_families.pekerjaan as pekerjaan')
+        ->join('gender','gender.id','=','applicant_families.gender')
+        ->leftJoin('studygrade','studygrade.id','=','applicant_families.pendidikan')
+        // ->where('applicant_families.status','=','Istri')
+        // ->orWhere('applicant_families.status','=','Suami')
+        ->where('applicant_families.user_id',$user->id)
+        ->whereIn('applicant_families.status',['Istri','Suami'])
+        ->first();
+
+        // dd($pasangan);
+
+        $anak = DB::table('applicant_families')
+        ->join('gender','gender.id','=','applicant_families.gender')
+        ->leftJoin('studygrade','studygrade.id','=','applicant_families.pendidikan')
+        ->where('applicant_families.status','=','Anak')
+        ->select('applicant_families.nama as nama','applicant_families.status as status', 'gender.name as gender', 'studygrade.name as pendidikan','applicant_families.ttl as ttl', 'applicant_families.pekerjaan as pekerjaan')
+        ->where('user_id',$user->id)->get();
+
+        $study = DB::table('applicant_studies')
+        ->join('studygrade','studygrade.id','=','applicant_studies.tingkat')
+        ->select('studygrade.name as tingkat', 'applicant_studies.sekolah as sekolah','applicant_studies.jurusan as jurusan','applicant_studies.masuk as masuk',
+        'applicant_studies.kota as kota','applicant_studies.keluar as keluar')
+        ->where('user_id',$user->id)->get();
+
+        $training = ApplicantTraining::where('user_id',$user->id)->get();
+        $language = ApplicantLanguage::where('user_id',$user->id)->get();
+        $activity = ApplicantActivity::where('user_id',$user->id)->get();
+        $reference = ApplicantReference::where('user_id',$user->id)->get();
+        $career = ApplicantCareer::where('user_id',$user->id)->get();
+        $quest = ApplicantAnswer::where('user_id',$user->id)->get();
+        // dd($career);
+
+        $pdf = PDF::loadView('pages.application.application_export', compact('data','user','posisi','posisialt','tanggal','profil','gender','agama','tanggallahir','ayah','ibu','kakak','adik','pasangan','anak','study','training','language', 'activity','reference','career','quest'))->setPaper('a4', 'potrait');
+        return $pdf->stream();
+    }
+
     public function index()
     {
         $x = route('applications.data', ['id' => Auth::user()->id]);
@@ -235,7 +319,13 @@ class ApplicationController extends Controller
                         });
                             
                 if(!$search) {
-                    $data->where('jadwalinterview', '<=', Carbon::now()->addDay(1)->format('Y-m-d'));
+                    // $data->where('jadwalinterview', '<=', Carbon::now()->addDay(30)->format('Y-m-d'));
+                    $data->where([['jadwalinterview', '<=', '2023-11-30'],['jadwalinterview', '>=', '2021-01-01']]);
+                    $data->where(function ($query) {
+                        $query->whereIn('hasil', [1,3])
+                        ->orWhereIn('hasil', ['Keep', 'Failed'])
+                        ->orWhereNull('hasil');
+                    });
                 }
                 else {
                     $data->whereHas('user', function ($query) use ($search) {
@@ -244,11 +334,6 @@ class ApplicationController extends Controller
                                     ->orWhere('email', 'like', '%'.$search.'%');
                             });
                     });
-                    // $data->where(function ($query) use ($search) {
-                    //     $query->whereHas('profile', function ($subQuery) use ($search) {
-                    //         $subQuery->where('kontak', 'like', "%$search%");
-                    //     });
-                    // });
                 }
 
                 $totalData = $data->count();
@@ -258,11 +343,12 @@ class ApplicationController extends Controller
                     ->orderBy('jadwalinterview','desc')
                     ->get();
 
+                // dd($data);
+
                 $allData = DataTables::of($data)
                 ->addIndexColumn()
 
                 ->addColumn('action', function ($row) {
-                    // dd($row->vacancy);
                     $url1 = route('interviews.show', ['id' => $row['id']]);
                     $btn = '<div class="btn-group" role="group"><a href="' . $url1 . '" data-toggle="tooltip" data-original-title="Interview" class="interview btn btn-success btn-sm interview"><i class="fa fa-comments"></i></a>';
                     $btn .= '&nbsp;&nbsp;';
@@ -351,6 +437,14 @@ class ApplicationController extends Controller
                         $nik = $row->profile['nik'];
                     }
                     return $nik;
+                })
+                ->addColumn('hasiljoin', function ($row){
+                    $joindate = '';
+                    if ($row->hasilprint["joindate"]) {
+                        $joindate = $row->hasilprint["joindate"];
+                    }
+                    $hasil = $row->hasilprint["hasil"].' '.$joindate;
+                    return $hasil;
                 })
                 ->rawColumns(['action','usia','name','email'])
                 ->with([

@@ -28,7 +28,7 @@
                     <div class="icon">
                         <i class="fas fa-building-user"></i>
                     </div>
-                    <a href="javascript:void(0)" class="small-box-footer" id="showStaffAlper"><i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="javascript:void(0)" class="small-box-footer"><i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
 
@@ -41,7 +41,7 @@
                     <div class="icon">
                         <i class="fas fa-building-user"></i>
                     </div>
-                    <a href="javascript:void(0)" class="small-box-footer" id="showStaffLegano"><i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="javascript:void(0)" class="small-box-footer"><i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
 
@@ -54,7 +54,7 @@
                     <div class="icon">
                         <i class="fas fa-users"></i>
                     </div>
-                    <a href="javascript:void(0)" class="small-box-footer" id="showAll"><i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="javascript:void(0)" class="small-box-footer"><i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
         </div>

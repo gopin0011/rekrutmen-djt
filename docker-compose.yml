@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Service untuk PHP Laravel
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rekrutmen-app
+    container_name: rekrutmen-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www  # <-- Ini kunci biar gak usah build ulang
+    networks:
+      - rekrutmen-net
+
+  # Service untuk Nginx (Web Server)
+  nginx:
+    image: nginx:alpine
+    container_name: rekrutmen-nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80" # Akses lewat http://localhost:8080
+    volumes:
+      - .:/var/www
+      - ./nginx/conf.d/:/etc/nginx/conf.d/ # Folder config nginx
+    networks:
+      - rekrutmen-net
+
+networks:
+  rekrutmen-net:
+    driver: bridge

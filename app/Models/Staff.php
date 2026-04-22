@@ -18,6 +18,11 @@ class Staff extends Model
         return $this->belongsTo(Gender::class,'gender','id');
     }
 
+    public function gudang()
+    {
+        return $this->hasMany(StaffGudang::class,'id_emp');
+    }
+
     // Aksesor untuk atribut 'age'
     public function getAgeAttribute()
     {

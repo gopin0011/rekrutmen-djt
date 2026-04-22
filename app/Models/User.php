@@ -85,7 +85,7 @@ class User extends Authenticatable
         return $this->hasMany(ApplicantDocument::class,'user_id');
     }
 
-    public function divisi()
+    public function div()
     {
         return $this->belongsTo(Dept::class,'dept','id');
     }
@@ -94,4 +94,15 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Dept::class,'dept','id')->where('is_hr', 1);
     }
+
+    public function adminCorp()
+    {
+        return $this->hasMany(AdminCorp::class,'user_id');
+    }
+
+    public function staff()
+    {
+        return $this->belongsTo(Staff::class,'email','email');
+    }
+
 }

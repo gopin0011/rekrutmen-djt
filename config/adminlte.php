@@ -63,7 +63,7 @@ return [
     |
     */
 
-    'logo' => 'PT. Dwida Jaya Tama',
+    'logo' => 'DJT-SYSTEM',
     'logo_img' => 'logo-djt-white.png',
     'logo_img_class' => 'brand-image',
     'logo_img_xl' => null,
@@ -297,6 +297,22 @@ return [
         //     'topnav_right' => true,
         // ],
         [
+            'type'         => 'navbar-notification',
+            'id'           => 'my-notification',      // An ID attribute (required).
+            'icon'         => 'fas fa-bell',          // A font awesome icon (required).
+            'icon_color'   => 'warning',              // The initial icon color (optional).
+            'label'        => 0,                      // The initial label for the badge (optional).
+            'label_color'  => 'danger',               // The initial badge color (optional).
+            'url'          => 'notifications/show',   // The url to access all notifications/elements (required).
+            'topnav_right' => true,                   // Or "topnav => true" to place on the left (required).
+            'dropdown_mode'   => true,                // Enables the dropdown mode (optional).
+            'dropdown_flabel' => 'All notifications', // The label for the dropdown footer link (optional).
+            'update_cfg'   => [
+                'url' => 'notifications/get',         // The url to periodically fetch new data (optional).
+                'period' => 30,                       // The update period for get new data (in seconds, optional).
+            ],
+        ],
+        [
             'type'         => 'fullscreen-widget',
             'topnav_right' => true,
         ],
@@ -501,7 +517,23 @@ return [
                     'shift'=> 'ml-4',
                     'can'  => ['w','e','r'],
                 ],
+                [
+                    'text' => 'Revisi Makan',
+                    'url'  => 'overtimes/revisi-makan',
+                    'icon' => 'fas fa-fw fa-list',
+                    'shift'=> 'ml-4',
+                    'can'  => ['w','e','r'],
+                ],
             ]
+        ],
+        ['header' => 'PERMISSION', 'can'  => ['w','e','r','t','y']],
+        [
+            'text' => 'daftar_izin',
+            'url'  => 'permission',
+            'icon' => 'fas fa-fw fa-list',
+            // 'shift'=> 'ml-4',
+            'can'  => ['w','e','r','t','y'],
+            'label' => '0',
         ],
         // [
         //     'text' => 'applicant',
@@ -647,7 +679,7 @@ return [
             ],
         ],
         'Select2' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
@@ -693,6 +725,21 @@ return [
                     'type' => 'js',
                     'asset' => false,
                     'location' => '//cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/pace.min.js',
+                ],
+            ],
+        ],
+        'Toastr' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'js',
+                    'asset' => false,
+                    'location' => '//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js',
+                ],
+                [
+                    'type' => 'css',
+                    'asset' => false,
+                    'location' => '//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css',
                 ],
             ],
         ],

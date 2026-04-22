@@ -79,12 +79,18 @@
     <header>
         <table>
             <tr>
-                <td style="text-align: left"><img src="logo.png" width="250"></td>
-                <td><h2>APLIKASI PELAMAR</h2></td>
+                <td style="text-align: left; width: 300px;"><img src="logo.png" height="50px"></td>
+                <td style="text-align: right;"><h2>APLIKASI PELAMAR</h2></td>
             </tr>
         </table>
     </header>
-
+    <table style="margin-top: -40px;">
+        <tr>
+            <td style="width: 80.3%;"></td>
+            <td style="border: 1px solid #000; width: 102px; font-weight: bolder; font-size: 10pt;"><b>RAHASIA</b></td>
+            <td></td>
+        </tr>
+    </table>
     <table>
             <tr>
                 <td style="width: auto; text-align: right">Posisi yang dilamar</td>
@@ -592,6 +598,12 @@
             </tr>
             <tr>
                 <td style="text-align: left">{{ $data->intmana }}</td>
+            </tr>
+            <tr>
+                <td style="text-align: left; width:200px"><strong>{{ "Hasil Interview & Tanggal Bergabung" }}</strong></td>
+            </tr>
+            <tr>
+                <td style="text-align: left">{{ $data->hasilprint["hasil"] ." ". $data->hasilprint["joindate"] }}</td>
             </tr>
         </tbody>
     </table>

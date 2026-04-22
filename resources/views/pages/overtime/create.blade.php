@@ -89,9 +89,16 @@
                                         <span class="fas fa-th" style="width: 15px"></span>
                                         </div>
                                     </div>
-                                    <input type="text" class="form-control" readonly="readonly" value="{{ Auth::user()->bisnis }}" id="bisnis" name="bisnis">
-                                    <input type="text" class="form-control" readonly="readonly" value="{{ Auth::user()->divisi }}" id="divisi" name="divisi">
-                                    </select>       
+                                    <select class="form-control" id="bisnis" name="bisnis">
+                                        @foreach($unit as $item)
+                                            <option value="{{ $item->name }}">{{ $item->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <select class="form-control" id="divisi" name="divisi">
+                                        @foreach($divisi as $item)
+                                            <option value="{{ $item->nama }}">{{ $item->nama }}</option>
+                                        @endforeach
+                                    </select>        
                                 </div>
                                 @endif
 

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\OvertimeTable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Overtime extends Model
 {
@@ -11,6 +13,10 @@ class Overtime extends Model
     protected $guarded = [];
 
     protected $table = 'overtimes';
+
+    protected $dispatchesEvents = [
+        'updating' => OvertimeTable::class,
+    ];
 
     public function detail()
     {
@@ -31,6 +37,13 @@ class Overtime extends Model
     {
         return self::pengajuanDana();
     }
+
+    // public function getTanggalsplAttribute()
+    // {
+    //     return $this->attributes['tanggalspl'] 
+    //         ? Carbon::parse($this->attributes['tanggalspl'])->format('l, d-m-Y')
+    //         : null;
+    // }
 
     public static function getCount($arr = [])
     {
@@ -64,11 +77,16 @@ class Overtime extends Model
         $data = [];
         $kode = '';
         foreach ($arr as $row) {
+            $makan = 0;
             $kode = $row->division->kode.' - '.$row->division->nama;
             $data[$row->bisnis]['dept'][$kode]['kegiatan'] = $row->catatan;
             foreach ($row->detail as $detail) {
                 $data[$row->bisnis]['dept'][$kode]['people'][] = $detail->nama;
+                if ($detail->makan != "") {
+                    $makan++;
+                }
             }
+            $data[$row->bisnis]['dept'][$kode]['makan'] = $makan;
         }
 
         if(count($arr)) {

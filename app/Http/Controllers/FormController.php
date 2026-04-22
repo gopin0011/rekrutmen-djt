@@ -22,10 +22,10 @@ class FormController extends Controller
             $allData = DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function ($row) {
-                    $btn = '<a href="' . 'storage/form/' . $row->code . '.pdf' . '" target="_blank" class="show btn btn-primary btn-sm showData"><i class="fa fa-eye"></i></a>';
+                    $btn = '<a href="' . 'storage/form/' . $row->code .'.'. $row->format . '" target="_blank" class="show btn btn-primary btn-sm showData"><i class="fa fa-eye"></i></a>';
                     $btn .= '&nbsp;&nbsp;';
                     $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="' . $row->id . '" data-original-title="Delete" class="delete btn btn-danger btn-sm deleteData"><i class="fa fa-trash"></i></a>';
-                    return $btn;
+                    return ''; //$btn;
                 })
                 ->rawColumns(['action'])
                 ->make(true);

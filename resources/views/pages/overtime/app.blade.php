@@ -61,12 +61,11 @@
                                         </div>
                                     </div>
                                     
-                                    <select class="form-control" name="manajer">
-                                        <option value='' {{ $overtime->manajer == '' ? 'selected="selected"' : '' }}>Acc. Manajer</option>
-                                        <option value='ditolak' {{ $overtime->manajer == 'ditolak' ? 'selected="selected"' : '' }}>Ditolak</option>
-                                        <option value='diterima' {{ $overtime->manajer == 'diterima' ? 'selected="selected"' : '' }}>Diterima</option>
+                                    <select class="form-control manajer" name="{{$employee['manajer']}}" id="{{$employee['manajer']}}">
+                                        <option value=''>Acc. Manajer</option>
+                                        <option value='ditolak'>Ditolak</option>
+                                        <option selected value='diterima'>Diterima</option>
                                     </select>
-                                    
                                 </div>
                                 <div class="input-group mb-3">
                                     <div class="input-group-append">
@@ -80,7 +79,7 @@
                                             <span style="width: 15px">M</span>
                                             </div>
                                         </div>
-                                        <input name="nmmanajer" type="text" class="form-control" value="@if($overtime->nmmanajer == ''){{ $employee->name }} @else {{ $overtime->nmmanajer }} @endif"  readonly="readonly">                            
+                                        <input name="{{$employee['nmmanajer']}}" type="text" class="form-control" value="{{$employee['staff']->name}}"  readonly="readonly">                            
                                 </div>
     
                                 <div class="mb-3">
@@ -195,3 +194,17 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.1/css/bootstrap.min.css" rel="stylesheet">
     
 @stop
+
+@section('js')
+<script>
+    $(document).ready(function(){
+        $("#dataForm").on('submit', function(){
+            var manajer = $(".manajer");
+            if (manajer.length && manajer.val() == '') {
+                alert("Silahkan pilih Diterima Atau Ditolak terlebih dahulu.");
+                return false;
+            }
+        })
+    });
+</script>    
+@endsection

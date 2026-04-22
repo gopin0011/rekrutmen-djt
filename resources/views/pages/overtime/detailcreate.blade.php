@@ -2,7 +2,9 @@
 
 @section('title', 'HR | PT. Dwida Jaya Tama')
 @section('css')
+<!-- <link rel="stylesheet" type="text/css" href="{{asset('vendor/adminlte/plugins/select2/css/select2.min.css')}}" /> -->
 <style>
+
 .form-group-label{
   padding:10px;
   border:1px solid #c0c0c0;
@@ -18,6 +20,13 @@
 
 .form-group-label>input{
   border:none;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 35px;
+}
+.select2-container .select2-selection--single {
+    height: 45px;
 }
 </style>
 @endsection
@@ -40,6 +49,8 @@
         $tempPersen = '';
         $tempMulai = '';
         $tempAkhir = '';
+        $tempUraianProduk2 = '';
+        $tempUraianProduk = '';
     @endphp
 
     @foreach ($data as $item)
@@ -53,8 +64,11 @@
             $tempPersen = $item->persen;
             $tempMulai = $item->mulai;
             $tempAkhir = $item->akhir;
+            $tempUraianProduk2 = $item->uraian_produk2;
+            $tempUraianProduk = $item->uraian_produk;
         @endphp
     @endforeach
+    
     <div class="modal fade bd-example-modal-xl" id="ajaxModal" arial-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -66,12 +80,13 @@
                         @csrf    
                         <input name="nomor" type="text" class="form-control" value="{{ $overtime->nomor }}" hidden="hidden">
                         <input type="text" class="form-control" value="{{ $overtime->bisnis }}/{{ $overtime->divisi }}" hidden="hidden">
+                        <input type="text" class="form-control" value="" hidden="hidden" name="setting_makan" id="setting_makan">
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group-label">
                                     <div class="form-group">
                                         <label for="nik" class="form-label">Nik / Nama Karyawan</label>
-                                        <select class="form-control" id="nik" name="nik">
+                                        <select class="form-control select2" id="nik" name="nik" style="width: 100%;">
                                             @foreach($employee as $item)
                                                 <option value="{{ $item->nik }}" data-jabatan="{{ $item->position }}">{{ $item->nik }} - {{ $item->name }}</option>
                                             @endforeach
@@ -87,7 +102,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="nospk" class="form-label">No. SPK</label>
-                                        <input name="nospk" placeholder="Nomor SPK" type="text" class="form-control" oninput="setCustomValidity('')" value="{{$tempNoSpk}}">
+                                        <input name="nospk" placeholder="Nomor SPK" type="text" class="form-control" oninput="setCustomValidity('')" maxlength="25" value="{{$tempNoSpk}}">
                                     </div>
                                 </div>
                             </div>
@@ -96,6 +111,11 @@
                             <div class="col-md-6">
                                 <div class="form-group-label">
                                     <label for="hasil2" class="form-label">{{$tglSplSebelumnya['2hari']}}</label>
+                                    <div class="form-group">
+                                        <label for="uraian_produk2" class="form-label">Uraian Produk</label>
+                                        <input name="uraian_produk2" placeholder="Uraian Produk" maxlength="50" type="text" class="form-control" value="{{$tempUraianProduk2}}">
+
+                                    </div>
                                     <div class="form-group">
                                         <label for="hasil2" class="form-label">Hasil</label>
                                         <input name="hasil2" placeholder="Target Hasil" type="text" class="form-control" oninput="setCustomValidity('')" value="{{$tempHasil2}}">
@@ -109,6 +129,10 @@
                             <div class="col-md-6">
                                 <div class="form-group-label">
                                 <label for="hasil2" class="form-label">{{$tglSplSebelumnya['1hari']}}</label>
+                                    <div class="form-group">
+                                        <label for="uraian_produk" class="form-label">Uraian Produk</label>
+                                        <input name="uraian_produk" placeholder="Uraian Produk" maxlength="50" type="text" class="form-control" value="{{$tempUraianProduk}}">
+                                    </div>
                                     <div class="form-group">
                                             <label for="hasil" class="form-label">Hasil</label>
                                             <input name="hasil" placeholder="Target Hasil" type="text" class="form-control" oninput="setCustomValidity('')" value="{{$tempHasil}}">
@@ -139,9 +163,10 @@
                                         </div>
                                         </div>
                                     </div>
-                                    <div class="form-group">
+                                    <div class="form-group" id="divMakan">
                                         <label for="makan" class="form-label">Makan</label>
-                                        <select name="makan" class="form-control menu-makan">
+                                        <select name="makan" class="form-control menu-makan" id="makan">
+                                            <option value=""></option>
                                             <optgroup label="Padang">
                                                 <option value="Padang-Rendang">Rendang</option>
                                                 <option value="Padang-Ayam Bakar">Ayam Bakar</option>
@@ -172,6 +197,7 @@
     </div>
 @stop
 @section('content')
+
 <!-- <div class="content-wrapper">
     <section class="content" style="padding-top:15px">
         <div class="container-fluid">
@@ -207,7 +233,7 @@
                                         <span class="input-group-text" id="basic-addon1"><i class="fa fa-calendar-day"></i></span>
                                     </div>
                                     <input type="date" class="form-control" aria-label="date" id="date" name="date" value="{{$overtime->tanggalspl}}"
-                                        aria-describedby="basic-addon1">
+                                        aria-describedby="basic-addon1" readonly>
                                 </div>
 
                                 <div class="input-group form-group">
@@ -227,6 +253,14 @@
                                         </div>
                                     </div>
                                     @if(Auth::user()->admin != 4)
+                                        @if($overtime->corp != '1' && (date('N', strtotime($overtime->tanggalspl)) == 6 || date('N', strtotime($overtime->tanggalspl)) == 7))
+                                        <input type="text" class="form-control" value="{{ $overtime->ppic == 'diterima' ? 'Telah di approve ppic' : 'Belum di setujui ppic / Ditolak'}}" readonly="readonly">
+                                        <select class="form-control" name="ppic" hidden>
+                                            <option value='' {{ $overtime->ppic == '' ? 'selected="selected"' : '' }}>Acc. PPIC</option>
+                                            <option value='ditolak' {{ $overtime->ppic == 'ditolak' ? 'selected="selected"' : '' }}>Ditolak</option>
+                                            <option value='diterima' {{ $overtime->ppic == 'diterima' ? 'selected="selected"' : '' }}>Diterima</option>
+                                        </select>
+                                        @endif
                                         <input type="text" class="form-control" value="Telah di approve manajer" readonly="readonly">
                                         <select class="form-control" name="manajer" hidden>
                                             <option value='' {{ $overtime->manajer == '' ? 'selected="selected"' : '' }}>Acc. Manajer</option>
@@ -246,7 +280,7 @@
                                         <span class="fas fa-check" style="width: 15px"></span>
                                         </div>
                                     </div>                                 
-                                    <select class="form-control" name="hr" >
+                                    <select class="form-control" name="hr" id="hr">
                                         <option value='' {{ $overtime->hr == '' ? 'selected="selected"' : '' }}>Acc. HR</option>
                                         <option value='ditolak' {{ $overtime->hr == 'ditolak' ? 'selected="selected"' : '' }}>Ditolak</option>
                                         <option value='diterima' {{ $overtime->hr == 'diterima' ? 'selected="selected"' : '' }}>Diterima</option>
@@ -280,6 +314,14 @@
                                             </div>
                                         </div>
                                         <input name="nmhr" type="text" class="form-control" value="{{ $overtime->nmhr }}" readonly="readonly">
+                                        @if($overtime->corp != '1' && (date('N', strtotime($overtime->tanggalspl)) == 6 || date('N', strtotime($overtime->tanggalspl)) == 7))
+                                        <div class="input-group-append">
+                                            <div class="input-group-text">
+                                            <span style="width: 15px">P</span>
+                                            </div>
+                                        </div>
+                                        <input name="nmppic" type="text" class="form-control" value="@if($overtime->nmppic == ''){{ Auth::user()->name }} @else {{ $overtime->nmppic }} @endif"  readonly="readonly">
+                                        @endif
                                         <div class="input-group-append">
                                             <div class="input-group-text">
                                             <span style="width: 15px">M</span>
@@ -293,14 +335,26 @@
                                             </div>
                                         </div>
                                         <input name="nmhr" type="text" class="form-control" value="@if($overtime->nmhr == ''){{ Auth::user()->name }} @else {{ $overtime->nmhr }} @endif" readonly="readonly">
-                                        <div class="input-group-append">
-                                            <div class="input-group-text">
-                                            <span style="width: 15px">M</span>
-                                            </div>
-                                        </div>
+                                        
                                         @if($overtime->divisi != 'Human Resources')
-                                        <input name="nmmanajer" type="text" class="form-control" value="{{ $overtime->nmmanajer }}" readonly="readonly">
+                                            @if($overtime->corp != '1' && (date('N', strtotime($overtime->tanggalspl)) == 6 || date('N', strtotime($overtime->tanggalspl)) == 7))
+                                            <div class="input-group-append">
+                                                <div class="input-group-text">
+                                                <span style="width: 15px">P</span>
+                                                </div>
+                                            </div>
+                                            <input name="nmppic" type="text" class="form-control" value="{{ $overtime->nmppic }}" readonly="readonly">
+                                            @endif
+                                            <div class="input-group-append">
+                                                <div class="input-group-text">
+                                                <span style="width: 15px">M</span>
+                                                </div>
+                                            </div>
+                                            <input name="nmmanajer" type="text" class="form-control" value="{{ $overtime->nmmanajer }}" readonly="readonly">
                                         @else
+                                            @if($overtime->corp != '1' && (date('N', strtotime($overtime->tanggalspl)) == 6 || date('N', strtotime($overtime->tanggalspl)) == 7))
+                                            <input name="nmppic" type="text" class="form-control" value="@if($overtime->nmppic == ''){{ Auth::user()->name }} @else {{ $overtime->nmppic }} @endif" readonly="readonly">
+                                            @endif
                                         <input name="nmmanajer" type="text" class="form-control" value="@if($overtime->nmmanajer == ''){{ Auth::user()->name }} @else {{ $overtime->nmmanajer }} @endif" readonly="readonly">
                                         @endif
                                     @endif
@@ -332,8 +386,8 @@
                                         <th rowspan="2">Uraian Pekerjaan</th>
                                         <th rowspan="2">SPK</th>
                                         <th rowspan="2">No. SPK</th>
-                                        <th colspan="2">{{$tglSplSebelumnya['2hari']}}</th>
-                                        <th colspan="2">{{$tglSplSebelumnya['1hari']}}</th>
+                                        <th colspan="3">{{$tglSplSebelumnya['2hari']}}</th>
+                                        <th colspan="3">{{$tglSplSebelumnya['1hari']}}</th>
                                         <!-- <th>Hasil</th>
                                         <th style="width: 50px">%</th> -->
                                         <th rowspan="2">Mulai</th>
@@ -346,8 +400,10 @@
                                         </th>
                                     </tr>
                                     <tr>
+                                        <th>Uraian Produk</th>
                                         <th>Hasil</th>
                                         <th>Persen</th>
+                                        <th>Uraian Produk</th>
                                         <th>Hasil</th>
                                         <th>Persen</th>
                                         <th>Aksi</th>
@@ -362,8 +418,10 @@
                                             <td>{{ $item->pekerjaan }}</td>
                                             <td>{{ $item->spk }}</td>
                                             <td>{{ $item->nospk }}</td>
+                                            <td>{{ $item->uraian_produk2 }}</td>
                                             <td>{{ $item->hasil2 }}</td>
                                             <td>{{ $item->persen2 }}</td>
+                                            <td>{{ $item->uraian_produk }}</td>
                                             <td>{{ $item->hasil }}</td>
                                             <td>{{ $item->persen }}</td>
                                             <td>{{ $item->mulai }}</td>
@@ -393,8 +451,30 @@
 @endsection
 
 @section('js')
+<!-- <script src="{{asset('vendor/adminlte/plugins/select2/js/select2.min.js')}}"></script> -->
+
+
 <script>
+    
+    $('.select2').select2({
+              dropdownParent: $("#ajaxModal")
+      });
         $(document).ready(function() {
+            function isWeekEnd() {
+                let date = $("#date").val();
+                let dateSPL = new Date(date);
+                let dayOfWeek = dateSPL.getDay();
+
+                return (dayOfWeek === 6 || dayOfWeek === 0);
+            }
+            
+            if ($('#akhir').val() > '20:00') {
+                $("#divMakan").show();
+            }
+            else {
+                $("#divMakan").hide();
+            }
+
             function replacePhonePrefix(phone) {
             // Cek apakah nomor telepon diawali dengan "0"
                 if (phone.startsWith('0')) {
@@ -433,6 +513,7 @@
                     }
 
                     if(data.data.type == "admin") {
+                        
                         const message = `Kepada Yth. Bapak/Ibu Pimpinan Departemen ${data.data.atasan.name}, admin telah membuat SPL. Jika ingin approve, klik link berikut: ${data.data.link}`;
 
                         if(data.data.atasan.kontak == null || data.data.atasan.kontak == '') {
@@ -441,12 +522,11 @@
 
                         var phoneNumber = replacePhonePrefix(data.data.atasan.kontak);
 
-                        // sendWhatsAppMessage(phoneNumber, message);
-                        sendWhatsAppMessage('6281380085385', message);
-
+                        sendWhatsAppMessage(phoneNumber, message);
                         // window.location.href = "{{route('overtimes.index')}}";
-
+                        
                         alert('SPL Telah di buat');
+                        return window.history.back();
                     }
                     else {
                         if(data.data.revision) {
@@ -458,12 +538,13 @@
 
                             var phoneNumber = replacePhonePrefix(data.data.admin.kontak);
 
-                            // sendWhatsAppMessage(phoneNumber, message);
-                            sendWhatsAppMessage('6281380085385', message);
+                            sendWhatsAppMessage(phoneNumber, message);
 
                             return alert('SPL Telah di update');
                         }
-                        window.location.href = "{{route('overtimes.index')}}";
+                        alert('SPL Telah di Simpan');
+                        return window.history.back();
+                        // return window.location.href = "{{route('overtimes.index')}}";
                     }
                     
                 })
@@ -483,8 +564,35 @@
             }
 
             $("#createNewData").click(function() {
+                if (isWeekEnd()) {
+                    $("#divMakan").hide();
+                }
+                else {
+                    if ($("#akhir").val() > '20:00') {
+                        $("#divMakan").show();
+                    }
+                    else {
+                        $("#divMakan").hide();
+                    }
+                }
+
                 $("#ajaxModal").modal('show');
             });
+
+            $('#akhir').on('input', function(){
+                if (isWeekEnd()) {
+                    $("#divMakan").hide();
+                }
+                else {
+                    if ($(this).val() > '20:00') {
+                        $("#divMakan").show();
+                    }
+                    else {
+                        $("#divMakan").hide();
+                    }
+                }
+            });
+
         });
 </script>    
 @endsection
