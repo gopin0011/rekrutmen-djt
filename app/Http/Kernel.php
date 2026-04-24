@@ -41,6 +41,8 @@ class Kernel extends HttpKernel
 
         'api' => [
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            \App\Http\Middleware\Cors::class,
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
@@ -69,5 +71,6 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
         'rolebasedlogin' => \App\Http\Middleware\RoleBasedLogin::class,
         'cors' => \App\Http\Middleware\Cors::class,
+        'company.role' => \App\Http\Middleware\CheckCompanyRole::class,
     ];
 }

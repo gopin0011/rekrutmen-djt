@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'is_super_admin',
         'admin',
         'token_device',
         'corp',
@@ -103,6 +104,18 @@ class User extends Authenticatable
     public function staff()
     {
         return $this->belongsTo(Staff::class,'email','email');
+    }
+
+    public function companies()
+    {
+        // Mengambil semua perusahaan yang diikuti user beserta role-nya
+        return $this->belongsToMany(Company::class)->withPivot('role', 'is_active')->withTimestamps();
+    }
+
+    public function currentCompany()
+    {
+        // Contoh untuk mengambil perusahaan yang sedang aktif diakses
+        return $this->companies()->where('is_active', true);
     }
 
 }
